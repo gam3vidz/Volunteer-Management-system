@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delta H Scheduling System</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      :root {
+        --border: #d8dee8;
+        --surface: #ffffff;
+      }
+      .auth-shell {
+        place-items: start center;
+        padding: 28px 16px;
+      }
+      .auth-card-single {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+        gap: 20px;
+      }
+      /* kill nested scroll glitch */
+      .scrollable-form {
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+      }
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+      .checkbox-label input {
+        width: 16px;
+        min-height: 16px;
+        margin: 0;
+      }
+      .badge.pending { background: #fff3cd; color: #856404; }
+      .badge.approved { background: #d4edda; color: #155724; }
+      .badge.denied { background: #f8d7da; color: #721c24; }
+      .auth-divider {
+        margin: 8px 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <section id="authView" class="auth-shell" aria-labelledby="authTitle">
+      <div class="auth-card auth-card-single">
+        <div style="text-align: center;">
+          <span class="brand-mark" aria-hidden="true" style="margin: 0 auto 16px auto;">VC</span>
+          <p class="eyebrow">Delta H scheduling system</p>
+          <h1 id="authTitle">Delta H Scheduling System</h1>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label>Email <input id="loginEmail" type="email" autocomplete="email" required /></label>
+          <label>Password <input id="loginPassword" type="password" autocomplete="current-password" required /></label>
+          <button class="primary-button" type="submit">Log in</button>
+          <p id="loginMessage" class="message" aria-live="polite"></p>
+        </form>
+
+        <hr class="auth-divider" />
+
+        <form id="createAccountForm" class="auth-form scrollable-form">
+          <div style="text-align: center;">
+            <p class="eyebrow">Join the crew</p>
+            <h2>Volunteer Application</h2>
+          </div>
+          <label>Full name <input id="applyName" type="text" required /></label>
+          <label>Email <input id="applyEmail" type="email" required /></label>
+          <label>Password <input id="applyPassword" type="password" minlength="6" required /></label>
+          <label>Discord Handle <input id="applyDiscord" type="text" placeholder="@username" /></label>
+          
+          <label>Department applying for
+            <select id="applyDepartment" required>
+              <option value="" selected disabled>Select department</option>
+              <option value="Registration">Registration</option>
+              <option value="Operations">Operations</option>
+              <option value="Events">Events</option>
+              <option value="Guest Care">Guest Care</option>
+              <option value="Safety">Safety</option>
+              <option value="Logistics">Logistics</option>
+            </select>
+          </label>
+          
+          <label>Dates Available
+            <input id="applyDates" type="text" placeholder="e.g., Thursday - Sunday" required />
+          </label>
+
+          <label>Hotel requested?
+            <select id="applyHotel">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </label>
+
+          <div style="margin: 12px 0; padding: 12px; background: #f8f9fa; border-radius: 6px; border: 1px solid var(--border);">
+            <p style="margin-top:0; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem;">Loadout Availability</p>
+            <label class="checkbox-label"><input type="checkbox" id="applyWedLoadout"> Available for Wednesday Loadout</label>
+            <label class="checkbox-label" style="margin-bottom: 0;"><input type="checkbox" id="applySunLoadout"> Available for Sunday Loadout</label>
+          </div>
+
+          <button class="quiet-button" type="submit" style="background: var(--surface); border: 1px solid var(--border);">Submit Application</button>
+          <p id="createMessage" class="message" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <header class="app-header" hidden>
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">VC</span>
+        <div>
+          <p class="eyebrow">Delta H scheduling system</p>
+          <h1>Delta H Scheduling System</h1>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="App views">
+        <button class="tab active" data-view="volunteerView" type="button">Volunteer</button>
+        <button class="tab" data-view="managementView" id="tabManagement" type="button" hidden>Management</button>
+        <button class="tab" data-view="adminView" id="tabAdmin" type="button" hidden>Admin</button>
+      </nav>
+      <div class="account-box">
+        <span id="accountLabel"></span>
+        <button id="logoutBtn" class="quiet-button" type="button">Log out</button>
+      </div>
+    </header>
+
+    <main hidden>
+      <section id="volunteerView" class="view active" aria-labelledby="volunteerTitle">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow" id="volDepartmentHeader">Shift pickup</p>
+            <h2 id="volunteerTitle">Build your work schedule</h2>
+          </div>
+          <button id="resetDemoBtn" class="quiet-button" type="button">Reset demo</button>
+        </div>
+
+        <section class="panel my-schedule-panel" aria-labelledby="myScheduleTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">My volunteer schedule</p>
+              <h2 id="myScheduleTitle">Your shifts and hours</h2>
+            </div>
+            <span id="myClockStatus" class="status-pill">Not scheduled</span>
+          </div>
+          <div id="myScheduleSummary" class="my-schedule-summary"></div>
+          <div id="myShiftList" class="my-shift-list" aria-live="polite"></div>
+        </section>
+
+        <div class="toolbar">
+          <p id="selectionSummary" class="summary">No shifts selected yet.</p>
+        </div>
+
+        <div id="shiftList" class="shift-grid" aria-live="polite"></div>
+
+        <div class="submit-bar">
+          <button id="submitVolunteerBtn" class="primary-button" type="button">Save Schedule</button>
+        </div>
+      </section>
+
+      <section id="managementView" class="view" aria-labelledby="managementTitle">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Personnel</p>
+            <h2 id="managementTitle">Volunteer Management</h2>
+          </div>
+        </div>
+
+        <section class="panel" style="margin-bottom: 24px;">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Action Required</p>
+              <h2>Pending Applications</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Applicant</th>
+                  <th>Applied Dept</th>
+                  <th>Dates Available</th>
+                  <th>Loadouts</th>
+                  <th>Hotel</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pendingApplicationsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Roster</p>
+              <h2>Active Accounts</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Volunteer</th>
+                  <th>Current Rank</th>
+                  <th>Assigned Dept</th>
+                  <th>Status</th>
+                  <th>System Access</th>
+                </tr>
+              </thead>
+              <tbody id="rosterManagementBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="adminView" class="view" aria-labelledby="adminTitle">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">Admin dashboard</p>
+            <h2 id="adminTitle">Hours, lodging, and coverage</h2>
+          </div>
+          <button id="exportBtn" class="quiet-button" type="button">Export CSV</button>
+        </div>
+
+        <section class="panel" aria-labelledby="createShiftTitle" style="margin-bottom: 18px;">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Shift manager</p>
+              <h2 id="createShiftTitle">Create a new shift</h2>
+            </div>
+          </div>
+          <form id="createShiftForm" class="form-grid">
+            <label>Department<select id="newShiftDepartment" required></select></label>
+            <label>Title<input id="newShiftTitle" type="text" required /></label>
+            <label>Day
+              <select id="newShiftDay" required>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </label>
+            <label>Time<input id="newShiftTime" type="text" placeholder="1:00 PM - 5:00 PM" required /></label>
+            <label>Hours<input id="newShiftHours" type="number" min="1" value="4" required /></label>
+            <label>Capacity<input id="newShiftCapacity" type="number" min="1" value="2" required /></label>
+            <label>Note<input id="newShiftNote" type="text" placeholder="Optional" /></label>
+            <div style="display:flex;align-items:end;">
+              <button class="primary-button" type="submit">Create shift</button>
+            </div>
+          </form>
+          <p id="createShiftMessage" class="message" aria-live="polite"></p>
+        </section>
+
+        <section class="stats-grid" aria-label="Scheduler totals">
+          <article class="stat"><span>Total Approved</span><strong id="totalVolunteers">0</strong></article>
+          <article class="stat"><span>Scheduled hours</span><strong id="totalHours">0</strong></article>
+          <article class="stat"><span>Hotel requests</span><strong id="hotelRequests">0</strong></article>
+          <article class="stat"><span>Clocked in</span><strong id="clockedInCount">0</strong></article>
+        </section>
+
+        <section class="workspace-grid admin-grid">
+          <div class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Live status</p><h2>Currently clocked in</h2></div></div>
+            <div id="clockedInList" class="checked-in-list" aria-live="polite"></div>
+          </div>
+
+          <aside class="panel status-panel">
+            <div><p class="eyebrow">Desk controls</p><h2>Admin clock station</h2></div>
+            <label>Volunteer name or email<input id="adminClockLookup" type="text" placeholder="Alex Tanaka" /></label>
+            <div class="button-row">
+              <button id="adminClockInBtn" class="primary-button" type="button">Clock in</button>
+              <button id="adminClockOutBtn" class="quiet-button" type="button">Clock out</button>
+            </div>
+            <p id="adminClockMessage" class="message" aria-live="polite"></p>
+          </aside>
+        </section>
+
+        <section class="panel" style="margin-bottom: 18px;">
+          <div class="panel-heading"><div><p class="eyebrow">Coverage</p><h2>Who's on shift</h2></div></div>
+          <div id="onShiftList" class="shift-grid"></div>
+        </section>
+
+      </section>
+    </main>
+
+    <dialog id="alertDialog">
+      <form method="dialog" class="dialog-card">
+        <h3>Attention</h3>
+        <div id="dialogContent"></div>
+        <button class="primary-button" value="ok">Got it</button>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
