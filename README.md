@@ -1,4 +1,4 @@
-# Delta H Scheduling System
+# Anime Convention Volunteer Scheduling System
 
 Volunteer scheduling and admin management app for Delta H. It uses a plain HTML/CSS/JavaScript frontend with a PHP/MySQL backend.
 
