@@ -28,9 +28,7 @@ Volunteer scheduling and admin management app for Delta H. It uses a plain HTML/
 
 ## Security Notes
 
-- Do not commit or upload a real `api/config.php` to GitHub. It contains database credentials and is ignored by `.gitignore`.
-- If the old database password was ever used on a real server, rotate it before publishing this repository.
-- Management API actions require an approved admin or coordinator account.
+- Do not commit or upload a real `api/config.php` to GitHub.
 - Admin-only actions require an approved admin account.
 
 ## Project Structure
@@ -48,13 +46,3 @@ Volunteer scheduling and admin management app for Delta H. It uses a plain HTML/
 ├── styles.css
 └── README.md
 ```
-
-## Local Development
-
-From the project folder, run:
-
-```bash
-php -S localhost:8000
-```
-
-Then open `http://localhost:8000` in a browser. The backend still needs a valid MySQL database and `api/config.php`.
